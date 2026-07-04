@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <circle cx="256" cy="256" r="230" fill="#f8fafc"/>
+  <path d="M82 76h116v360H82z" fill="#1d4ed8"/>
+  <path d="M314 76h116v360H314z" fill="#dc2626"/>
+  <text x="256" y="450" text-anchor="middle" fill="#111827" font-family="Georgia, serif" font-size="68">FRA</text>
+</svg>

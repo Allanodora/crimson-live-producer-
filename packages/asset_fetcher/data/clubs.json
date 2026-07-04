@@ -1,0 +1,18 @@
+[
+  {
+    "entity_id": "club:manchester-united",
+    "name": "Manchester United",
+    "entity_type": "club",
+    "country": "England",
+    "aliases": ["Man United", "United", "Manchester Utd"],
+    "metadata": {"caption": "Premier League club with a global audience."}
+  },
+  {
+    "entity_id": "club:psg",
+    "name": "Paris Saint-Germain",
+    "entity_type": "club",
+    "country": "France",
+    "aliases": ["PSG", "Paris"],
+    "metadata": {"caption": "French giant and transfer-market magnet."}
+  }
+]

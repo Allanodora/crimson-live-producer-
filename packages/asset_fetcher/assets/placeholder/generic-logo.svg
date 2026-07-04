@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <circle cx="120" cy="120" r="108" fill="#1d4ed8"/>
+  <circle cx="120" cy="120" r="84" fill="#0f172a"/>
+  <text x="120" y="132" text-anchor="middle" fill="#f8fafc" font-size="40" font-family="Georgia, serif">CLP</text>
+</svg>

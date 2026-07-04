@@ -1,0 +1,28 @@
+[
+  {
+    "entity_id": "player:cristiano-ronaldo",
+    "name": "Cristiano Ronaldo",
+    "entity_type": "player",
+    "country": "Portugal",
+    "club": "Al Nassr",
+    "aliases": ["Ronaldo", "Cristiano", "CR7"],
+    "metadata": {"caption": "Portugal captain and global goal-scoring reference."}
+  },
+  {
+    "entity_id": "player:bruno-fernandes",
+    "name": "Bruno Fernandes",
+    "entity_type": "player",
+    "country": "Portugal",
+    "club": "Manchester United",
+    "aliases": ["Bruno", "Fernandes"],
+    "metadata": {"caption": "Portugal playmaker and Manchester United creator."}
+  },
+  {
+    "entity_id": "manager:roberto-martinez",
+    "name": "Roberto Martinez",
+    "entity_type": "manager",
+    "country": "Portugal",
+    "aliases": ["Martinez", "Roberto Martinez"],
+    "metadata": {"caption": "Portugal manager and tactical decision maker."}
+  }
+]

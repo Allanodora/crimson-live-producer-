@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crimson Live Producer Host Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --line: #334155;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at top left, rgba(249,115,22,0.20), transparent 28rem),
+        linear-gradient(180deg, #020617 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 18px 42px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .panel {
+      background: rgba(17,24,39,0.9);
+      border: 1px solid rgba(148,163,184,0.18);
+      border-radius: 18px;
+      padding: 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 14px;
+      background: #020617;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      font: inherit;
+      resize: vertical;
+    }
+    .actions, .checklist-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .quick-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+    }
+    .primary {
+      background: var(--accent);
+      color: white;
+    }
+    .secondary {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+    .danger {
+      background: rgba(127,29,29,0.55);
+      color: #fecaca;
+      border: 1px solid rgba(248,113,113,0.45);
+    }
+    .status {
+      color: var(--muted);
+      font-size: 14px;
+      min-height: 20px;
+      margin-top: 10px;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(2,6,23,0.7);
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+    .signal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .signal-box, .json, .timeline-item, .checklist {
+      background: #020617;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .signal-box h3,
+    .json-title {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+    .signal-box p {
+      margin: 0;
+      min-height: 26px;
+      color: #f8fafc;
+    }
+    .signal-box.muted p {
+      color: var(--muted);
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .metric {
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      background: rgba(2,6,23,0.75);
+    }
+    .metric strong {
+      display: block;
+      font-size: 22px;
+      margin-top: 4px;
+    }
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1fr 1fr;
+      gap: 18px;
+    }
+    .summary-stack {
+      display: grid;
+      gap: 10px;
+    }
+    .summary-item {
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      background: rgba(2,6,23,0.78);
+    }
+    .summary-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 6px;
+    }
+    .summary-item strong {
+      display: block;
+      color: #f8fafc;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    .overlay-preview {
+      width: 100%;
+      min-height: 220px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(180deg, #0b1120 0%, #111827 100%);
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+      font-size: 12px;
+      color: #cbd5e1;
+      max-height: 420px;
+      overflow: auto;
+    }
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 420px;
+      overflow: auto;
+    }
+    .timeline-item strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .checklist label {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+    .checklist small {
+      color: var(--muted);
+      display: block;
+      margin-left: 26px;
+    }
+    a { color: #7dd3fc; }
+    @media (max-width: 1024px) {
+      .hero, .grid {
+        grid-template-columns: 1fr;
+      }
+      .signal-grid, .metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="hero">
+      <section class="panel">
+        <p class="eyebrow">Crimson Live Producer</p>
+        <h1>Studio Control</h1>
+        <p>Drive the live producer from typed lines or microphone input, monitor producer decisions, and keep the overlay stable during a real stream.</p>
+        <textarea id="input">Brazil are playing too relaxed</textarea>
+        <div class="actions">
+          <button class="primary" id="run-demo">Send To Live Producer</button>
+          <button class="secondary" id="start-listening">Start Listening</button>
+          <button class="secondary" id="stop-listening">Stop Listening</button>
+          <button class="secondary" id="toggle-voice-ask">Voice Ask Mode: On</button>
+          <button class="secondary" id="pause-auto">Pause Auto</button>
+          <button class="secondary" id="resume-auto">Resume Auto</button>
+          <button class="secondary danger" id="clear-overlay">Clear Overlay</button>
+          <button class="secondary" id="reset-btn">Reset Session</button>
+        </div>
+        <div class="quick-actions">
+          <button class="secondary quick-command" data-topic-scope="generic" data-command="show context">Show Context</button>
+          <button class="secondary quick-command" data-topic-scope="generic" data-command="show latest">Show Latest</button>
+          <button class="secondary quick-command" data-topic-scope="generic" data-command="show sources">Show Sources</button>
+          <button class="secondary quick-command" data-topic-scope="generic" data-command="show timeline">Show Timeline</button>
+          <button class="secondary quick-command" data-topic-scope="generic" data-command="show key points">Show Key Points</button>
+          <button class="secondary quick-command" data-topic-scope="generic" data-command="show people involved">People Involved</button>
+          <button class="secondary quick-command" data-topic-scope="generic" data-command="show comparison">Compare</button>
+          <button class="secondary quick-command" data-topic-scope="generic" data-command="refresh topic">Refresh Topic</button>
+          <button class="secondary quick-command" data-topic-scope="generic" data-command="end topic">End Topic</button>
+          <button class="secondary quick-command" data-topic-scope="sports" data-command="show score">Show Score</button>
+          <button class="secondary quick-command" data-topic-scope="sports" data-command="show stats">Show Stats</button>
+          <button class="secondary quick-command" data-topic-scope="sports" data-command="show key events">Key Events</button>
+          <button class="secondary quick-command" data-topic-scope="sports" data-command="show momentum">Momentum</button>
+          <button class="secondary quick-command" data-topic-scope="sports" data-command="end match">End Match</button>
+        </div>
+        <div class="pill-row">
+          <div class="pill" id="transcription-mode">Transcription: checking...</div>
+          <div class="pill" id="listening-state">Mic: idle</div>
+          <div class="pill" id="auto-state">Auto overlay: on</div>
+          <div class="pill" id="cache-state">Cache: waiting...</div>
+        </div>
+        <div class="signal-grid">
+          <div class="signal-box muted">
+            <h3>Live Interim Transcript</h3>
+            <p id="interim-transcript">Microphone preview will appear here.</p>
+          </div>
+          <div class="signal-box">
+            <h3>Finalized Sentence</h3>
+            <p id="final-transcript">No finalized sentence yet.</p>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <span>Speech Final To Overlay</span>
+            <strong id="speech-overlay-latency">--</strong>
+          </div>
+          <div class="metric">
+            <span>Visual Director</span>
+            <strong id="visual-latency">--</strong>
+          </div>
+          <div class="metric">
+            <span>Transcription</span>
+            <strong id="transcription-latency">--</strong>
+          </div>
+          <div class="metric">
+            <span>Overlay Write</span>
+            <strong id="overlay-latency">--</strong>
+          </div>
+        </div>
+        <div class="status" id="status"></div>
+      </section>
+      <aside class="panel">
+        <p class="eyebrow">OBS Overlay</p>
+        <h2>Stream Preview</h2>
+        <p>Browser source:</p>
+        <div class="json"><pre id="overlay-url"></pre></div>
+        <p style="margin-top:12px;">Open overlay directly: <a href="/obs-overlay/" target="_blank" rel="noreferrer">/obs-overlay/</a></p>
+        <div style="margin-top:14px;">
+          <p class="eyebrow">Overlay Preview</p>
+          <iframe class="overlay-preview" src="/obs-overlay/" title="OBS overlay preview"></iframe>
+        </div>
+        <div style="margin-top:16px;">
+          <p class="eyebrow">Stream Checklist</p>
+          <div class="checklist" id="test-checklist">
+            <label><input type="checkbox"> Start listening and confirm interim text moves while speaking.</label>
+            <label><input type="checkbox"> Pause after one sentence and confirm only the finalized sentence is sent.</label>
+            <label><input type="checkbox"> Watch OBS overlay update after the final sentence, not during interim text.</label>
+            <label><input type="checkbox"> Repeat the same sentence and confirm cache switches to hit.</label>
+            <label><input type="checkbox"> Pause Auto and confirm timeline keeps logging while overlay stays frozen.</label>
+            <label><input type="checkbox"> Resume Auto and confirm the next final sentence updates overlay immediately.</label>
+            <label><input type="checkbox"> Clear Overlay and confirm OBS returns to waiting state.</label>
+          </div>
+          <div class="checklist-actions">
+            <button class="secondary" id="reset-checklist">Reset Checklist</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <p class="eyebrow">Session State</p>
+        <h2>Producer Desk</h2>
+        <div class="summary-stack">
+          <div class="summary-item"><span>Current Topic</span><strong id="current-topic">Ready for the next topic.</strong></div>
+          <div class="summary-item"><span>Active Topic</span><strong id="active-topic">No active topic.</strong></div>
+          <div class="summary-item"><span>Topic Status</span><strong id="topic-status">--</strong></div>
+          <div class="summary-item"><span>Topic Type</span><strong id="topic-type">--</strong></div>
+          <div class="summary-item"><span>Latest Update</span><strong id="latest-update">--</strong></div>
+          <div class="summary-item"><span>Current Visual</span><strong id="current-visual">No on-air graphic yet.</strong></div>
+          <div class="summary-item"><span>Suggested Commands</span><strong id="suggested-commands">Start a topic to get command hints.</strong></div>
+          <div class="summary-item"><span>Detected Entities</span><strong id="detected-entities">No active entities yet.</strong></div>
+          <div class="summary-item"><span>Current Assets</span><strong id="current-assets">Asset lane is clear.</strong></div>
+          <div class="summary-item"><span>Image Source</span><strong id="image-source">No image source yet.</strong></div>
+          <div class="summary-item"><span>Image License / Source Label</span><strong id="image-license">No image license yet.</strong></div>
+          <div class="summary-item"><span>Current Card Source</span><strong id="data-source">No source locked yet.</strong></div>
+          <div class="summary-item"><span>Topic Source</span><strong id="topic-source">No topic source yet.</strong></div>
+          <div class="summary-item"><span>Provider Used</span><strong id="provider-used">No provider call yet.</strong></div>
+          <div class="summary-item"><span>Last Updated</span><strong id="data-timestamp">--</strong></div>
+          <div class="summary-item"><span>Fallback Chain</span><strong id="fallback-chain">No fallback chain yet.</strong></div>
+          <div class="summary-item"><span>Data Confidence</span><strong id="data-confidence">--</strong></div>
+          <div class="summary-item"><span>Producer Decision</span><strong id="producer-decision">Waiting for first decision.</strong></div>
+          <div class="summary-item"><span>Reason</span><strong id="producer-reason">Producer brain is ready.</strong></div>
+          <div class="summary-item"><span>Attention Score</span><strong id="producer-attention">--</strong></div>
+          <div class="summary-item"><span>Current Focus</span><strong id="producer-focus">No active focus yet.</strong></div>
+          <div class="summary-item"><span>Pending Visual</span><strong id="producer-pending">No pending switch.</strong></div>
+          <div class="summary-item"><span>Cooldown Timer</span><strong id="producer-cooldown">--</strong></div>
+          <div class="summary-item"><span>Voice Ask Mode</span><strong id="voice-ask-mode">On</strong></div>
+          <div class="summary-item"><span>Last Heard</span><strong id="last-heard">No transcript heard yet.</strong></div>
+          <div class="summary-item"><span>Last Detected Request</span><strong id="last-request">No request detected yet.</strong></div>
+          <div class="summary-item"><span>Detection Confidence</span><strong id="detection-confidence">--</strong></div>
+          <div class="summary-item"><span>Detection Reason</span><strong id="detection-reason">Waiting for transcript input.</strong></div>
+          <div class="summary-item"><span>Overlay Changed</span><strong id="overlay-changed">No</strong></div>
+          <div class="summary-item"><span>Blocked By Strict Source Gate</span><strong id="strict-source-blocked">No</strong></div>
+          <div class="summary-item"><span>Source Strict Mode</span><strong id="source-strict-mode">On</strong></div>
+          <div class="summary-item"><span>Blocked Reason</span><strong id="blocked-reason">No source block.</strong></div>
+          <div class="summary-item"><span>Command Log</span><strong id="command-log">No commands yet.</strong></div>
+        </div>
+      </section>
+      <section class="panel">
+        <p class="eyebrow">Session Detail</p>
+        <h2>Latest Result</h2>
+        <div class="json">
+          <div class="json-title">Latest producer response</div>
+          <pre id="result-json">No live events yet.</pre>
+        </div>
+      </section>
+      <section class="panel">
+        <p class="eyebrow">Visual Plan</p>
+        <h2>Planner</h2>
+        <div class="json">
+          <div class="json-title">Current card decision</div>
+          <pre id="visual-plan-json">No plan locked yet.</pre>
+        </div>
+      </section>
+      <section class="panel">
+        <p class="eyebrow">Asset Lane</p>
+        <h2>Current Assets</h2>
+        <div class="json">
+          <div class="json-title">Resolved asset bundle</div>
+          <pre id="assets-json">No active asset bundle.</pre>
+        </div>
+      </section>
+      <section class="panel">
+        <p class="eyebrow">Overlay State</p>
+        <h2>Overlay Snapshot</h2>
+        <div class="json">
+          <div class="json-title">Current on-air payload</div>
+          <pre id="overlay-json">Overlay is standing by.</pre>
+        </div>
+      </section>
+    </div>
+    <div class="panel" style="margin-top:18px;">
+      <p class="eyebrow">Session Timeline</p>
+      <h2>Logged Events</h2>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const resultEl = document.getElementById("result-json");
+    const visualPlanEl = document.getElementById("visual-plan-json");
+    const overlayEl = document.getElementById("overlay-json");
+    const assetsEl = document.getElementById("assets-json");
+    const timelineEl = document.getElementById("timeline");
+    const inputEl = document.getElementById("input");
+    const transcriptionModeEl = document.getElementById("transcription-mode");
+    const listeningStateEl = document.getElementById("listening-state");
+    const autoStateEl = document.getElementById("auto-state");
+    const cacheStateEl = document.getElementById("cache-state");
+    const interimTranscriptEl = document.getElementById("interim-transcript");
+    const finalTranscriptEl = document.getElementById("final-transcript");
+    const speechOverlayLatencyEl = document.getElementById("speech-overlay-latency");
+    const visualLatencyEl = document.getElementById("visual-latency");
+    const transcriptionLatencyEl = document.getElementById("transcription-latency");
+    const overlayLatencyEl = document.getElementById("overlay-latency");
+    const currentTopicEl = document.getElementById("current-topic");
+    const activeTopicEl = document.getElementById("active-topic");
+    const topicStatusEl = document.getElementById("topic-status");
+    const topicTypeEl = document.getElementById("topic-type");
+    const latestUpdateEl = document.getElementById("latest-update");
+    const currentVisualEl = document.getElementById("current-visual");
+    const detectedEntitiesEl = document.getElementById("detected-entities");
+    const currentAssetsEl = document.getElementById("current-assets");
+    const imageSourceEl = document.getElementById("image-source");
+    const imageLicenseEl = document.getElementById("image-license");
+    const dataSourceEl = document.getElementById("data-source");
+    const topicSourceEl = document.getElementById("topic-source");
+    const providerUsedEl = document.getElementById("provider-used");
+    const dataTimestampEl = document.getElementById("data-timestamp");
+    const fallbackChainEl = document.getElementById("fallback-chain");
+    const dataConfidenceEl = document.getElementById("data-confidence");
+    const producerDecisionEl = document.getElementById("producer-decision");
+    const producerReasonEl = document.getElementById("producer-reason");
+    const producerAttentionEl = document.getElementById("producer-attention");
+    const producerFocusEl = document.getElementById("producer-focus");
+    const producerPendingEl = document.getElementById("producer-pending");
+    const producerCooldownEl = document.getElementById("producer-cooldown");
+    const voiceAskModeEl = document.getElementById("voice-ask-mode");
+    const lastHeardEl = document.getElementById("last-heard");
+    const lastRequestEl = document.getElementById("last-request");
+    const detectionConfidenceEl = document.getElementById("detection-confidence");
+    const detectionReasonEl = document.getElementById("detection-reason");
+    const overlayChangedEl = document.getElementById("overlay-changed");
+    const strictSourceBlockedEl = document.getElementById("strict-source-blocked");
+    const sourceStrictModeEl = document.getElementById("source-strict-mode");
+    const blockedReasonEl = document.getElementById("blocked-reason");
+    const commandLogEl = document.getElementById("command-log");
+    const suggestedCommandsEl = document.getElementById("suggested-commands");
+    document.getElementById("overlay-url").textContent = `${window.location.origin}/obs-overlay/`;
+
+    const listenState = {
+      localBackendAvailable: false,
+      localBackendLabel: "checking",
+      listening: false,
+      mode: "idle",
+      stream: null,
+      audioContext: null,
+      analyser: null,
+      recorder: null,
+      monitorTimer: null,
+      speechStarted: false,
+      lastSpeechAt: 0,
+      autoOverlayEnabled: true,
+      recognition: null,
+      previewRecognition: null,
+      lastOverlayVersion: 0,
+      finalizationStartedAt: 0,
+      awaitingOverlayVersion: 0,
+      overlayWatchTimer: null,
+      recentSentenceTimes: {},
+      voiceAskMode: true,
+      lastHeard: "",
+      lastDetectedRequest: "",
+      detectionConfidence: 0,
+      detectionReason: "",
+      overlayChanged: false,
+      blockedBySourceGate: false,
+      sourceStrictMode: true,
+      blockedReason: ""
+    };
+
+    function setStatus(message) {
+      statusEl.textContent = message;
+    }
+
+    function setListeningDebug(payload) {
+      listenState.lastHeard = payload.last_heard || payload.transcript || "";
+      listenState.lastDetectedRequest = payload.last_detected_request || (payload.detected_request ? (payload.command?.action || payload.action_taken || "") : "");
+      listenState.detectionConfidence = Number(payload.detection_confidence ?? payload.confidence ?? 0);
+      listenState.detectionReason = payload.detection_reason || payload.reason || "";
+      listenState.overlayChanged = Boolean(payload.overlay_changed);
+      listenState.blockedBySourceGate = Boolean(payload.blocked_by_source_gate ?? payload.performance?.source_blocked ?? payload.strict_source_notice?.blocked);
+      listenState.sourceStrictMode = Boolean(payload.source_strict_mode ?? payload.performance?.source_strict_mode ?? true);
+      listenState.blockedReason = payload.last_blocked_reason || payload.blocked_reason || payload.strict_source_notice?.reason || payload.performance?.blocked_reason || "";
+    }
+
+    function formatMs(value) {
+      if (typeof value !== "number" || Number.isNaN(value) || value <= 0) {
+        return "--";
+      }
+      return `${value.toFixed(value < 10 ? 1 : 0)} ms`;
+    }
+
+    function formatRelativeTime(value) {
+      if (!value) return "--";
+      const parsed = Date.parse(value);
+      if (Number.isNaN(parsed)) return value;
+      const deltaMs = Date.now() - parsed;
+      if (deltaMs < 0) return "just now";
+      const seconds = Math.round(deltaMs / 1000);
+      if (seconds < 60) return `${seconds}s ago`;
+      const minutes = Math.round(seconds / 60);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.round(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.round(hours / 24);
+      return `${days}d ago`;
+    }
+
+    function updateQuickCommandVisibility(topicType) {
+      document.querySelectorAll(".quick-command").forEach((button) => {
+        const scope = button.dataset.topicScope || "all";
+        let visible = true;
+        if (scope === "sports") {
+          visible = topicType === "sports_match";
+        } else if (scope === "generic") {
+          visible = topicType !== "sports_match";
+        }
+        button.hidden = !visible;
+      });
+    }
+
+    function updateIndicators() {
+      transcriptionModeEl.textContent = `Transcription: ${listenState.localBackendLabel}`;
+      listeningStateEl.textContent = `Mic: ${listenState.mode}`;
+      autoStateEl.textContent = `Auto overlay: ${listenState.autoOverlayEnabled ? "on" : "paused"}`;
+      document.getElementById("toggle-voice-ask").textContent = `Voice Ask Mode: ${listenState.voiceAskMode ? "On" : "Off"}`;
+    }
+
+    function normalizeLiveText(text) {
+      return String(text || "")
+        .replace(/^(?:uh+|um+|erm+|ah+|like|you know|i mean|sort of|kind of|basically|actually|okay|ok|well)[\s,.-]*/i, "")
+        .replace(/\b(?:uh|um|erm|ah)\b/gi, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/^[,.-]+|[,.-]+$/g, "");
+    }
+
+    function splitLiveSentences(text) {
+      const normalized = normalizeLiveText(text);
+      if (!normalized) return [];
+      const directCommands = new Set(["show him", "show her", "show them", "go back", "next", "previous", "clear", "hide", "fullscreen", "stats", "article", "quote", "compare", "lineup", "standings", "score", "show latest", "show sources", "show context", "key events", "momentum"]);
+      const pieces = normalized.split(/(?<=[.!?])\s+|\n+/).map((piece) => normalizeLiveText(piece)).filter(Boolean);
+      const base = pieces.length ? pieces : [normalized];
+      const expanded = [];
+      base.forEach((piece) => {
+        if (piece.split(/\s+/).length > 18 && piece.includes(", ")) {
+          piece.split(", ").map((part) => normalizeLiveText(part)).filter(Boolean).forEach((part) => expanded.push(part));
+        } else {
+          expanded.push(piece);
+        }
+      });
+      return expanded.filter((piece) => {
+        if (directCommands.has(piece.toLowerCase())) return true;
+        const words = (piece.match(/[a-zA-Z']+/g) || []).map((word) => word.toLowerCase());
+        const meaningful = words.filter((word) => !["the", "a", "an", "is", "are", "to", "of", "it", "they"].includes(word));
+        return meaningful.length >= 2;
+      });
+    }
+
+    function shouldSkipRecentSentence(sentence) {
+      const key = sentence.toLowerCase();
+      const now = Date.now();
+      if (listenState.recentSentenceTimes[key] && now - listenState.recentSentenceTimes[key] < 2400) {
+        return true;
+      }
+      listenState.recentSentenceTimes[key] = now;
+      Object.keys(listenState.recentSentenceTimes).forEach((entry) => {
+        if (now - listenState.recentSentenceTimes[entry] > 20000) {
+          delete listenState.recentSentenceTimes[entry];
+        }
+      });
+      return false;
+    }
+
+    function updateCacheState(decisionHit, queryHit) {
+      if (typeof decisionHit !== "boolean" && typeof queryHit !== "boolean") {
+        cacheStateEl.textContent = "Cache: waiting...";
+        return;
+      }
+      const decisionLabel = typeof decisionHit === "boolean" ? (decisionHit ? "decision hit" : "decision miss") : "decision --";
+      const queryLabel = typeof queryHit === "boolean" ? (queryHit ? "query hit" : "query miss") : "query --";
+      cacheStateEl.textContent = `Cache: ${decisionLabel}, ${queryLabel}`;
+    }
+
+    function renderPerformance(performance) {
+      if (!performance) return;
+      visualLatencyEl.textContent = formatMs(performance.visual_director_latency_ms);
+      transcriptionLatencyEl.textContent = formatMs(performance.transcription_latency_ms);
+      overlayLatencyEl.textContent = formatMs(performance.overlay_update_latency_ms);
+      updateCacheState(performance.decision_cache_hit, performance.query_cache_hit);
+    }
+
+    function renderSessionSummary(payload) {
+      const visualPlan = payload.visual_plan || payload.overlay_payload?.visual_plan || {};
+      const overlay = payload.overlay_payload || {};
+      const memory = payload.memory_state || overlay.memory_state || {};
+      const assets = payload.assets || overlay.assets || {};
+      const producer = payload.producer_brain || overlay.producer_brain || {};
+      const entities = assets.resolved_entities || visualPlan.detected_entities || [];
+      const activeTopic = overlay.active_topic || memory.active_topic || {};
+      const currentCard = overlay.current_card || {};
+      const imageSource = currentCard.image_source || {};
+      const dataSource = currentCard.data_source || overlay.data_source || assets.metadata?.data_source || {};
+      const fallbackChain = currentCard.fallback_chain || overlay.fallback_chain || assets.metadata?.fallback_chain || [];
+      const topicSource = overlay.topic_data_source || activeTopic.topic_data_source || {};
+      const assetSource = assets.selected_visual?.source_platform === "local_assets" ? "LOCAL ASSET" : (assets.selected_visual?.source_platform || "asset");
+      const sportsTopic = activeTopic.topic_type === "sports_match";
+      const activeTitle = activeTopic.title || activeTopic.topic_title || "";
+      const topicEntities = activeTopic.entities || [];
+      const suggestedCommands = activeTitle
+        ? (sportsTopic
+          ? ["show score", "show stats", "show key events", "show momentum", "what changed", "end match"]
+          : ["show context", "show latest", "show sources", "show timeline", "show key points", "who is involved", "end topic"])
+        : ["start topic AI browser antitrust fight", "today we are talking about OpenAI board drama", "start Brazil Japan"];
+      currentTopicEl.textContent = memory.current_topic || visualPlan.subject || "Ready for the next topic.";
+      activeTopicEl.textContent = activeTitle || "No active topic.";
+      topicStatusEl.textContent = overlay.topic_status || activeTopic.current_status || "--";
+      topicTypeEl.textContent = overlay.topic_type || activeTopic.topic_type || "--";
+      latestUpdateEl.textContent = overlay.latest_update || activeTopic.latest_known_update || "--";
+      currentVisualEl.textContent = `${visualPlan.template_name || "No template"} • ${visualPlan.visual_category || "no category"}`;
+      suggestedCommandsEl.textContent = suggestedCommands.join(" • ");
+      detectedEntitiesEl.textContent = entities.length
+        ? entities.map((entity) => `${entity.name} (${entity.entity_type})`).join(", ")
+        : (topicEntities.length ? topicEntities.join(", ") : "No active entities yet.");
+      currentAssetsEl.textContent = assets.title
+        ? `${assets.title} • ${assets.asset_type || "asset"} • ${assetSource.toUpperCase()}`
+        : "Asset lane is clear.";
+      imageSourceEl.textContent = imageSource.source_name
+        ? `${imageSource.source_name}${imageSource.source_url ? ` • ${imageSource.source_url}` : imageSource.local_path ? ` • ${imageSource.local_path}` : ""}`
+        : "No image source yet.";
+      imageLicenseEl.textContent = imageSource.license_label || "No image license yet.";
+      dataSourceEl.textContent = dataSource.label
+        ? `${dataSource.label}${overlay.is_stale_data ? " • stale fallback" : " • current"}`
+        : "No source locked yet.";
+      topicSourceEl.textContent = topicSource.label
+        ? `${topicSource.label}${topicSource.is_stale ? " • stale fallback" : " • topic context"}`
+        : "No topic source yet.";
+      providerUsedEl.textContent = currentCard.provider_used || overlay.provider_used || assets.metadata?.provider_used || "No provider call yet.";
+      dataTimestampEl.textContent = currentCard.last_updated || overlay.data_timestamp || assets.metadata?.data_timestamp || "--";
+      fallbackChainEl.textContent = fallbackChain.length
+        ? fallbackChain.map((entry) => `${entry.provider}:${entry.status}`).join(" → ")
+        : "No fallback chain yet.";
+      dataConfidenceEl.textContent = typeof overlay.data_confidence === "number"
+        ? overlay.data_confidence.toFixed(2)
+        : "--";
+      producerDecisionEl.textContent = producer.decision || "Waiting for first decision.";
+      producerReasonEl.textContent = producer.reason || "Producer brain is ready.";
+      producerAttentionEl.textContent = typeof producer.attention_score === "number"
+        ? producer.attention_score.toFixed(3)
+        : "--";
+      producerFocusEl.textContent = producer.current_focus || producer.brain_state?.current_focus || "No active focus yet.";
+      producerPendingEl.textContent = producer.pending_visual || "No pending switch.";
+      producerCooldownEl.textContent = typeof producer.cooldown_timer_ms === "number"
+        ? formatMs(producer.cooldown_timer_ms)
+        : "--";
+      voiceAskModeEl.textContent = listenState.voiceAskMode ? "On" : "Off";
+      lastHeardEl.textContent = listenState.lastHeard || "No transcript heard yet.";
+      lastRequestEl.textContent = listenState.lastDetectedRequest || "No request detected yet.";
+      detectionConfidenceEl.textContent = listenState.lastDetectedRequest ? listenState.detectionConfidence.toFixed(2) : "--";
+      detectionReasonEl.textContent = listenState.detectionReason || "Waiting for transcript input.";
+      overlayChangedEl.textContent = listenState.overlayChanged ? "Yes" : "No";
+      strictSourceBlockedEl.textContent = listenState.blockedBySourceGate ? "Yes" : "No";
+      sourceStrictModeEl.textContent = listenState.sourceStrictMode ? "On" : "Off";
+      blockedReasonEl.textContent = listenState.blockedReason || "No source block.";
+      const commands = memory.command_log || [];
+      commandLogEl.textContent = commands.length
+        ? commands.slice(-4).map((entry) => `${entry.action}: ${entry.raw_text}`).join(" | ")
+        : "No commands yet.";
+      const lastTopicUpdated = overlay.topic_last_updated || activeTopic.last_updated || "";
+      if (lastTopicUpdated && !overlay.data_timestamp) {
+        dataTimestampEl.textContent = formatRelativeTime(lastTopicUpdated);
+      } else if (overlay.data_timestamp) {
+        dataTimestampEl.textContent = formatRelativeTime(overlay.data_timestamp);
+      }
+      updateQuickCommandVisibility(overlay.topic_type || activeTopic.topic_type || "");
+      assetsEl.textContent = JSON.stringify(assets, null, 2);
+    }
+
+    async function refreshTimeline() {
+      const response = await fetch("/api/timeline");
+      const payload = await response.json();
+      timelineEl.innerHTML = "";
+      const items = payload.items || [];
+      if (!items.length) {
+        timelineEl.innerHTML = '<div class="timeline-item"><strong>No events yet</strong><span>The first sentence will create the opening on-air graphic.</span></div>';
+        return;
+      }
+      items.slice().reverse().forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "timeline-item";
+        div.innerHTML = `<strong>${item.headline}</strong><div>${item.input_text}</div><div style="color:#94a3b8;font-size:13px;margin-top:6px;">${item.visual_category || item.visual_type || "topic"} • ${item.data_source_label || "UNKNOWN"} • ${item.timestamp || ""}</div>`;
+        timelineEl.appendChild(div);
+      });
+    }
+
+    async function refreshOverlaySnapshot() {
+      const response = await fetch("/api/overlay/current");
+      const payload = await response.json();
+      overlayEl.textContent = JSON.stringify(payload, null, 2);
+      assetsEl.textContent = JSON.stringify(payload.assets || {}, null, 2);
+      listenState.lastOverlayVersion = payload.overlay_version || 0;
+      if (listenState.awaitingOverlayVersion && payload.overlay_version >= listenState.awaitingOverlayVersion) {
+        const observed = performance.now() - listenState.finalizationStartedAt;
+        speechOverlayLatencyEl.textContent = formatMs(observed);
+        listenState.awaitingOverlayVersion = 0;
+        if (listenState.overlayWatchTimer) {
+          clearInterval(listenState.overlayWatchTimer);
+          listenState.overlayWatchTimer = null;
+        }
+      }
+    }
+
+    async function refreshPerformanceSnapshot() {
+      const response = await fetch("/api/health/performance");
+      const payload = await response.json();
+      renderPerformance({
+        visual_director_latency_ms: payload.last_visual_director_latency_ms,
+        transcription_latency_ms: payload.last_transcription_latency_ms,
+        overlay_update_latency_ms: payload.last_overlay_update_latency_ms,
+        decision_cache_hit: payload.cache?.last_decision_cache_hit,
+        query_cache_hit: payload.cache?.last_query_cache_hit
+      });
+    }
+
+    async function startOverlayLatencyWatch(targetVersion) {
+      listenState.awaitingOverlayVersion = targetVersion;
+      if (listenState.overlayWatchTimer) {
+        clearInterval(listenState.overlayWatchTimer);
+      }
+      await refreshOverlaySnapshot();
+      if (!listenState.awaitingOverlayVersion) {
+        return;
+      }
+      listenState.overlayWatchTimer = window.setInterval(() => {
+        refreshOverlaySnapshot().catch(() => {});
+      }, 70);
+    }
+
+    async function renderResult(payload, message, finalizationStartedAt) {
+      const displayPayload = payload.result || payload;
+      resultEl.textContent = JSON.stringify(payload, null, 2);
+      visualPlanEl.textContent = JSON.stringify(displayPayload.visual_plan || displayPayload.overlay_payload?.visual_plan || {}, null, 2);
+      setListeningDebug(payload);
+      renderSessionSummary(displayPayload);
+      if (typeof displayPayload.auto_overlay_enabled === "boolean") {
+        listenState.autoOverlayEnabled = displayPayload.auto_overlay_enabled;
+      }
+      updateIndicators();
+      renderPerformance(displayPayload.performance);
+      await refreshTimeline();
+      if (displayPayload.overlay_payload) {
+        const overlayVersion = displayPayload.overlay_payload.overlay_version || 0;
+        if (finalizationStartedAt) {
+          listenState.finalizationStartedAt = finalizationStartedAt;
+          speechOverlayLatencyEl.textContent = "tracking...";
+          await startOverlayLatencyWatch(overlayVersion);
+        } else {
+          await refreshOverlaySnapshot();
+        }
+      }
+      setStatus(message);
+    }
+
+    async function runDemo(textOverride, dedupeRecent = false) {
+      setStatus("Sending sentence into the live producer...");
+      const rawText = typeof textOverride === "string" ? textOverride : inputEl.value;
+      const sentences = splitLiveSentences(rawText).filter((sentence) => !dedupeRecent || !shouldSkipRecentSentence(sentence));
+      if (!sentences.length) {
+        setStatus("No usable sentence detected.");
+        return;
+      }
+      const finalizedAt = performance.now();
+      let payload = null;
+      for (const sentence of sentences) {
+        const response = await fetch("/api/demo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: sentence })
+        });
+        payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload.error || "Live producer request failed");
+        }
+      }
+      finalTranscriptEl.textContent = sentences[sentences.length - 1];
+      await renderResult(payload, "Sentence processed and pushed on air.", finalizedAt);
+    }
+
+    async function resetSession() {
+      await fetch("/api/reset", { method: "POST" });
+      resultEl.textContent = "Session cleared.";
+      visualPlanEl.textContent = "No plan locked yet.";
+      overlayEl.textContent = "Overlay is standing by.";
+      assetsEl.textContent = "No active asset bundle.";
+      finalTranscriptEl.textContent = "No finalized sentence yet.";
+      interimTranscriptEl.textContent = "Microphone preview will appear here.";
+      speechOverlayLatencyEl.textContent = "--";
+      visualLatencyEl.textContent = "--";
+      transcriptionLatencyEl.textContent = "--";
+      overlayLatencyEl.textContent = "--";
+      listenState.autoOverlayEnabled = true;
+      listenState.voiceAskMode = true;
+      listenState.lastOverlayVersion = 0;
+      listenState.recentSentenceTimes = {};
+      setListeningDebug({});
+      listenState.overlayChanged = false;
+      listenState.blockedBySourceGate = false;
+      listenState.sourceStrictMode = true;
+      listenState.blockedReason = "";
+      updateCacheState();
+      updateIndicators();
+      renderSessionSummary({});
+      setStatus("Session reset. The desk is ready again.");
+      await Promise.all([refreshTimeline(), refreshOverlaySnapshot(), refreshPerformanceSnapshot()]);
+    }
+
+    async function refreshControls() {
+      const [transcriptionResponse, controlsResponse, listeningResponse] = await Promise.all([
+        fetch("/api/transcription/status"),
+        fetch("/api/controls"),
+        fetch("/api/listening/status")
+      ]);
+      const transcription = await transcriptionResponse.json();
+      const controls = await controlsResponse.json();
+      const listening = await listeningResponse.json();
+      const browserPreviewAvailable = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+      listenState.localBackendAvailable = Boolean(transcription.available);
+      if (transcription.available && browserPreviewAvailable) {
+        listenState.localBackendLabel = `local whisper + browser interim (${transcription.model_path.split("/").pop()})`;
+      } else if (transcription.available) {
+        listenState.localBackendLabel = `local whisper (${transcription.model_path.split("/").pop()})`;
+      } else if (browserPreviewAvailable) {
+        listenState.localBackendLabel = "browser speech recognition";
+      } else {
+        listenState.localBackendLabel = "unavailable";
+      }
+      listenState.autoOverlayEnabled = Boolean(controls.auto_overlay_enabled);
+      listenState.voiceAskMode = Boolean(listening.voice_ask_mode);
+      setListeningDebug(listening);
+      updateIndicators();
+      renderSessionSummary({ overlay_payload: listening.current_card || {} });
+    }
+
+    async function setAutoOverlayEnabled(enabled) {
+      const response = await fetch("/api/controls", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ auto_overlay_enabled: enabled })
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        throw new Error(payload.error || "Could not update auto mode");
+      }
+      listenState.autoOverlayEnabled = payload.auto_overlay_enabled;
+      updateIndicators();
+      setStatus(enabled ? "Overlay auto-update resumed." : "Overlay auto-update paused. Timeline logging continues.");
+    }
+
+    async function setVoiceAskMode(enabled) {
+      const response = await fetch("/api/listening/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ voice_ask_mode: enabled })
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        throw new Error(payload.error || "Could not update voice ask mode");
+      }
+      listenState.voiceAskMode = Boolean(payload.voice_ask_mode);
+      updateIndicators();
+      renderSessionSummary({});
+      setStatus(listenState.voiceAskMode ? "Voice Ask Mode enabled. Only detected requests update the overlay." : "Voice Ask Mode disabled. Transcripts will not change the overlay.");
+    }
+
+    async function clearOverlay() {
+      const response = await fetch("/api/overlay/clear", { method: "POST" });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) {
+        throw new Error(payload.error || "Could not clear overlay");
+      }
+      await refreshOverlaySnapshot();
+      setStatus("Current OBS overlay cleared.");
+    }
+
+    async function submitTranscript(blob) {
+      if (!blob || blob.size < 2048) return;
+      setStatus("Transcribing local audio...");
+      const finalizedAt = performance.now();
+      const response = await fetch("/api/transcribe", {
+        method: "POST",
+        headers: { "Content-Type": blob.type || "audio/webm" },
+        body: blob
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        if (payload.error === "no speech detected" || payload.error === "no actionable sentence detected") {
+          setStatus("No usable sentence detected in that clip.");
+          return;
+        }
+        throw new Error(payload.error || "Transcription failed");
+      }
+      const sentences = payload.sentences || splitLiveSentences(payload.transcript);
+      inputEl.value = sentences.join(". ");
+      finalTranscriptEl.textContent = sentences[sentences.length - 1] || payload.transcript;
+      await renderResult(
+        payload,
+        payload.detected_request ? "Detected producer request processed." : "Transcript observed. No producer request detected.",
+        payload.overlay_changed ? finalizedAt : 0
+      );
+    }
+
+    async function submitTranscriptText(text) {
+      const finalizedAt = performance.now();
+      const response = await fetch("/api/transcript", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, final: true })
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        throw new Error(payload.error || "Transcript routing failed");
+      }
+      inputEl.value = payload.transcript || text;
+      finalTranscriptEl.textContent = payload.transcript || text;
+      await renderResult(
+        payload,
+        payload.detected_request ? "Detected producer request processed." : "Transcript observed. No producer request detected.",
+        payload.overlay_changed ? finalizedAt : 0
+      );
+    }
+
+    function teardownPreviewRecognition() {
+      if (!listenState.previewRecognition) return;
+      const recognition = listenState.previewRecognition;
+      listenState.previewRecognition = null;
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      recognition.stop();
+    }
+
+    function startPreviewRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      listenState.previewRecognition = recognition;
+      recognition.onresult = (event) => {
+        let interimText = "";
+        for (let index = event.resultIndex; index < event.results.length; index += 1) {
+          const result = event.results[index];
+          const transcript = result[0].transcript.trim();
+          if (!transcript) continue;
+          if (result.isFinal) {
+            finalTranscriptEl.textContent = transcript;
+          } else {
+            interimText = `${interimText} ${transcript}`.trim();
+          }
+        }
+        interimTranscriptEl.textContent = interimText || "Listening for the next clean sentence...";
+      };
+      recognition.onerror = () => {
+        interimTranscriptEl.textContent = "Browser interim preview failed.";
+      };
+      recognition.onend = () => {
+        if (listenState.listening && listenState.localBackendAvailable) {
+          recognition.start();
+        }
+      };
+      recognition.start();
+    }
+
+    function teardownLocalListening() {
+      if (listenState.monitorTimer) {
+        clearInterval(listenState.monitorTimer);
+        listenState.monitorTimer = null;
+      }
+      if (listenState.recorder && listenState.recorder.state !== "inactive") {
+        listenState.recorder.stop();
+      }
+      if (listenState.audioContext) {
+        listenState.audioContext.close().catch(() => {});
+      }
+      if (listenState.stream) {
+        listenState.stream.getTracks().forEach((track) => track.stop());
+      }
+      teardownPreviewRecognition();
+      listenState.recorder = null;
+      listenState.audioContext = null;
+      listenState.analyser = null;
+      listenState.stream = null;
+      listenState.speechStarted = false;
+    }
+
+    function averageLevel(dataArray) {
+      let total = 0;
+      for (let i = 0; i < dataArray.length; i += 1) {
+        total += Math.abs((dataArray[i] - 128) / 128);
+      }
+      return total / dataArray.length;
+    }
+
+    function chooseMimeType() {
+      const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+      return candidates.find((candidate) => window.MediaRecorder && MediaRecorder.isTypeSupported(candidate)) || "";
+    }
+
+    function startRecorderCycle() {
+      if (!listenState.stream || !listenState.listening) return;
+      const mimeType = chooseMimeType();
+      const recorderChunks = [];
+      const recorder = mimeType
+        ? new MediaRecorder(listenState.stream, { mimeType })
+        : new MediaRecorder(listenState.stream);
+      listenState.recorder = recorder;
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size) {
+          recorderChunks.push(event.data);
+        }
+      };
+      recorder.onstop = async () => {
+        const blob = new Blob(recorderChunks, { type: recorder.mimeType || "audio/webm" });
+        if (listenState.listening && listenState.speechStarted) {
+          try {
+            await submitTranscript(blob);
+          } catch (error) {
+            setStatus(`Error: ${error.message}`);
+          }
+        }
+        listenState.speechStarted = false;
+        interimTranscriptEl.textContent = listenState.listening ? "Listening for the next clean sentence..." : "Microphone preview will appear here.";
+        if (listenState.listening) {
+          startRecorderCycle();
+        }
+      };
+      recorder.start(220);
+    }
+
+    async function startLocalListening() {
+      if (!navigator.mediaDevices || !window.MediaRecorder) {
+        throw new Error("MediaRecorder is not available in this browser.");
+      }
+      listenState.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      listenState.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const source = listenState.audioContext.createMediaStreamSource(listenState.stream);
+      listenState.analyser = listenState.audioContext.createAnalyser();
+      listenState.analyser.fftSize = 2048;
+      source.connect(listenState.analyser);
+      listenState.listening = true;
+      listenState.mode = "listening locally";
+      listenState.lastSpeechAt = Date.now();
+      interimTranscriptEl.textContent = "Listening for the next clean sentence...";
+      updateIndicators();
+      startRecorderCycle();
+      startPreviewRecognition();
+
+      const dataArray = new Uint8Array(listenState.analyser.frequencyBinCount);
+      listenState.monitorTimer = window.setInterval(() => {
+        if (!listenState.listening || !listenState.analyser || !listenState.recorder) return;
+        listenState.analyser.getByteTimeDomainData(dataArray);
+        const level = averageLevel(dataArray);
+        const now = Date.now();
+        if (level > 0.02) {
+          listenState.speechStarted = true;
+          listenState.lastSpeechAt = now;
+        }
+        if (listenState.speechStarted && now - listenState.lastSpeechAt > 1000 && listenState.recorder.state === "recording") {
+          recorderStopSafe();
+        }
+      }, 170);
+      setStatus("Local microphone loop is active. Only stable sentences will be sent on air.");
+    }
+
+    function recorderStopSafe() {
+      if (listenState.recorder && listenState.recorder.state === "recording") {
+        listenState.recorder.stop();
+      }
+    }
+
+    function startBrowserSpeechMode() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        throw new Error("No local or browser speech recognition is available.");
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.interimResults = true;
+      recognition.continuous = true;
+      recognition.maxAlternatives = 1;
+      listenState.listening = true;
+      listenState.mode = "browser speech mode";
+      listenState.recognition = recognition;
+      interimTranscriptEl.textContent = "Listening for the next clean sentence...";
+      updateIndicators();
+      recognition.onresult = async (event) => {
+        let interimText = "";
+        for (let index = event.resultIndex; index < event.results.length; index += 1) {
+          const result = event.results[index];
+          const transcript = result[0].transcript.trim();
+          if (!transcript) continue;
+          if (result.isFinal) {
+            const cleaned = splitLiveSentences(transcript);
+            if (!cleaned.length) {
+              continue;
+            }
+            try {
+              for (const sentence of cleaned) {
+                if (shouldSkipRecentSentence(sentence)) continue;
+                await submitTranscriptText(sentence);
+              }
+            } catch (error) {
+              setStatus(`Error: ${error.message}`);
+            }
+          } else {
+            interimText = `${interimText} ${transcript}`.trim();
+          }
+        }
+        interimTranscriptEl.textContent = interimText || "Listening for the next clean sentence...";
+      };
+      recognition.onerror = () => {
+        setStatus("Browser speech input failed.");
+      };
+      recognition.onend = () => {
+        if (listenState.listening) {
+          recognition.start();
+        }
+      };
+      recognition.start();
+      setStatus("Browser speech recognition is active. Only stable final segments are sent.");
+    }
+
+    async function startListening() {
+      if (listenState.listening) {
+        setStatus("Listening is already active.");
+        return;
+      }
+      try {
+        if (listenState.localBackendAvailable) {
+          await startLocalListening();
+        } else {
+          startBrowserSpeechMode();
+        }
+      } catch (error) {
+        listenState.listening = false;
+        listenState.mode = "idle";
+        updateIndicators();
+        setStatus(`Error: ${error.message}`);
+      }
+    }
+
+    function stopListening() {
+      listenState.listening = false;
+      listenState.mode = "idle";
+      if (listenState.recognition) {
+        const recognition = listenState.recognition;
+        listenState.recognition = null;
+        recognition.onend = null;
+        recognition.stop();
+      }
+      teardownLocalListening();
+      interimTranscriptEl.textContent = "Microphone preview will appear here.";
+      updateIndicators();
+      setStatus("Listening stopped.");
+    }
+
+    function resetChecklist() {
+      document.querySelectorAll("#test-checklist input").forEach((checkbox) => {
+        checkbox.checked = false;
+      });
+    }
+
+    document.getElementById("run-demo").addEventListener("click", () => runDemo().catch((error) => {
+      setStatus(`Error: ${error.message}`);
+    }));
+    document.getElementById("reset-btn").addEventListener("click", () => resetSession().catch((error) => {
+      setStatus(`Error: ${error.message}`);
+    }));
+    document.getElementById("start-listening").addEventListener("click", () => startListening());
+    document.getElementById("stop-listening").addEventListener("click", stopListening);
+    document.getElementById("toggle-voice-ask").addEventListener("click", () => setVoiceAskMode(!listenState.voiceAskMode).catch((error) => {
+      setStatus(`Error: ${error.message}`);
+    }));
+    document.getElementById("pause-auto").addEventListener("click", () => setAutoOverlayEnabled(false).catch((error) => {
+      setStatus(`Error: ${error.message}`);
+    }));
+    document.getElementById("resume-auto").addEventListener("click", () => setAutoOverlayEnabled(true).catch((error) => {
+      setStatus(`Error: ${error.message}`);
+    }));
+    document.getElementById("clear-overlay").addEventListener("click", () => clearOverlay().catch((error) => {
+      setStatus(`Error: ${error.message}`);
+    }));
+    document.getElementById("reset-checklist").addEventListener("click", resetChecklist);
+    document.querySelectorAll(".quick-command").forEach((button) => {
+      button.addEventListener("click", () => runDemo(button.dataset.command).catch((error) => {
+        setStatus(`Error: ${error.message}`);
+      }));
+    });
+
+    Promise.all([refreshControls(), refreshTimeline(), refreshOverlaySnapshot(), refreshPerformanceSnapshot()]).catch(() => {
+      setStatus("Could not load local dashboard state.");
+    });
+    setInterval(() => {
+      refreshOverlaySnapshot().catch(() => {});
+      refreshPerformanceSnapshot().catch(() => {});
+    }, 400);
+  </script>
+</body>
+</html>

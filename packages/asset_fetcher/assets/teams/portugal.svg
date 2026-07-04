@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#7f1d1d"/>
+  <rect x="60" y="60" width="392" height="392" rx="72" fill="#166534"/>
+  <circle cx="256" cy="256" r="104" fill="#f8fafc"/>
+  <circle cx="256" cy="256" r="78" fill="#dc2626"/>
+  <text x="256" y="278" text-anchor="middle" fill="#facc15" font-family="Georgia, serif" font-size="86">PT</text>
+</svg>

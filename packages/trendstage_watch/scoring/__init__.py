@@ -1,0 +1,2 @@
+# TrendStage scoring helpers.
+

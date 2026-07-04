@@ -1,0 +1,15 @@
+{
+  "name": "crimson-live-producer",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "start": "python3 -m services.api.server --host 127.0.0.1 --port 8787",
+    "dev": "python3 -m services.api.server --host 127.0.0.1 --port 8787",
+    "test": "python3 -m unittest tests.test_demo_pipeline",
+    "bridge:init": "node tools/agent-bridge/bin/bridge.js init",
+    "bridge:new": "node tools/agent-bridge/bin/bridge.js new",
+    "bridge:watch": "node tools/agent-bridge/bin/bridge.js watch",
+    "bridge:status": "node tools/agent-bridge/bin/bridge.js status",
+    "bridge:result": "node tools/agent-bridge/bin/bridge.js result"
+  }
+}

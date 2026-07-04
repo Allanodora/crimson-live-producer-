@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <rect width="640" height="360" rx="28" fill="#0f172a"/>
+  <rect x="24" y="24" width="592" height="312" rx="24" fill="#1e293b" stroke="#f97316" stroke-width="3"/>
+  <text x="48" y="110" fill="#f8fafc" font-size="42" font-family="Georgia, serif">Crimson Topic</text>
+  <text x="48" y="164" fill="#94a3b8" font-size="22" font-family="Georgia, serif">Live visual lane</text>
+</svg>

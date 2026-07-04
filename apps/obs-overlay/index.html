@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crimson Live Producer OBS Overlay</title>
+  <style>
+    :root {
+      --accent: #f97316;
+      --bg: linear-gradient(145deg, rgba(8,15,31,0.96) 0%, rgba(20,28,45,0.92) 100%);
+      --text: #f8fafc;
+      --muted: rgba(226,232,240,0.76);
+      --border: rgba(255,255,255,0.14);
+      --shadow: 0 34px 90px rgba(0,0,0,0.48);
+      --card-width: 432px;
+    }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    body {
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+    .frame {
+      width: 100%;
+      height: 100%;
+      padding: 32px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+    .frame.layout-lower_third {
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .frame.layout-side_card {
+      justify-content: flex-end;
+    }
+    .frame.layout-full_screen_card {
+      padding: 22px;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+    .stage {
+      position: relative;
+      width: min(var(--card-width), 100%);
+      min-height: 260px;
+    }
+    .frame.layout-lower_third .stage {
+      width: min(860px, calc(100% - 56px));
+      min-height: 212px;
+    }
+    .frame.layout-side_card .stage {
+      width: min(452px, 100%);
+    }
+    .frame.layout-full_screen_card .stage {
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+    }
+    .card-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+      filter: blur(6px);
+      transition: opacity 240ms ease, transform 260ms ease, filter 260ms ease;
+      pointer-events: none;
+    }
+    .card-layer.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+    .card-shell {
+      width: 100%;
+      border-radius: 24px;
+      padding: 18px 18px 16px;
+      box-sizing: border-box;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+    }
+    .frame.layout-full_screen_card .card-shell {
+      height: 100%;
+      border-radius: 30px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font: 700 11px/1.2 "Avenir Next", "Helvetica Neue", sans-serif;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    .badge-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.1);
+      font-size: 16px;
+    }
+    .headline {
+      margin: 0 0 6px;
+      font-size: clamp(28px, 2.8vw, 36px);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .subheadline {
+      color: var(--muted);
+      font: 500 15px/1.42 "Avenir Next", "Helvetica Neue", sans-serif;
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.09);
+      color: rgba(248,250,252,0.94);
+      font: 700 11px/1.1 "Avenir Next", "Helvetica Neue", sans-serif;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .source-tag,
+    .source-time {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      color: rgba(226,232,240,0.9);
+      font: 700 10px/1.1 "Avenir Next", "Helvetica Neue", sans-serif;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .source-time {
+      letter-spacing: 0.08em;
+      text-transform: none;
+    }
+    .source-tag.unknown {
+      background: rgba(148,163,184,0.12);
+      border-color: rgba(148,163,184,0.24);
+      color: rgba(226,232,240,0.74);
+    }
+    .body {
+      display: grid;
+      gap: 12px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+    .frame.layout-lower_third .hero,
+    .frame.layout-full_screen_card .hero {
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 16px;
+    }
+    .visual-box,
+    .mini-box,
+    .panel,
+    .compare-col,
+    .stat-box {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.06) 100%);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .visual-box {
+      min-height: 138px;
+    }
+    .mini-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mini-box {
+      width: 58px;
+      height: 58px;
+      flex: 0 0 auto;
+    }
+    .compare-logos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .compare-logos .mini-box {
+      width: 100%;
+      height: 72px;
+    }
+    .visual-box img,
+    .mini-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+    .visual-box img.ready,
+    .mini-box img.ready {
+      opacity: 1;
+    }
+    .visual-box img.ready + .asset-fill,
+    .mini-box img.ready + .asset-fill {
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+    .asset-fill {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      color: rgba(248,250,252,0.94);
+      font: 700 12px/1.25 "Avenir Next", "Helvetica Neue", sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(145deg, rgba(249,115,22,0.22) 0%, rgba(15,23,42,0.1) 100%);
+    }
+    .copy {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+    .angle {
+      font-size: 17px;
+      line-height: 1.34;
+      color: var(--text);
+    }
+    .sentence,
+    .source-text,
+    .quote-text,
+    .compare-points li,
+    .stat-value {
+      font: 500 14px/1.42 "Avenir Next", "Helvetica Neue", sans-serif;
+    }
+    .sentence,
+    .quote-attribution,
+    .source-meta {
+      color: var(--muted);
+    }
+    .stats-grid,
+    .compare-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .stats-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .stats-header {
+      display: grid;
+      grid-template-columns: 58px 58px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .panel,
+    .stat-box,
+    .compare-col {
+      padding: 13px 14px;
+    }
+    .label,
+    .source-meta,
+    .compare-title {
+      color: var(--muted);
+      font: 700 10px/1.2 "Avenir Next", "Helvetica Neue", sans-serif;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .quote-layout,
+    .article-layout {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+    .article-layout {
+      grid-template-columns: 116px minmax(0, 1fr);
+    }
+    .quote-text {
+      font-size: 19px;
+      line-height: 1.34;
+    }
+    .quote-attribution {
+      margin-top: 8px;
+      font: 600 13px/1.4 "Avenir Next", "Helvetica Neue", sans-serif;
+    }
+    .compare-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .compare-points {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .compare-points li + li {
+      margin-top: 8px;
+    }
+    .timeline-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .timeline-item {
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+    }
+    .timeline-item strong {
+      display: block;
+      margin-bottom: 4px;
+      font: 700 13px/1.3 "Avenir Next", "Helvetica Neue", sans-serif;
+    }
+    .timeline-item span {
+      display: block;
+      color: var(--muted);
+      font: 500 12px/1.4 "Avenir Next", "Helvetica Neue", sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="frame layout-top_left_card" id="frame">
+    <div class="stage" id="stage">
+      <section class="card-layer active" id="layer-0"></section>
+      <section class="card-layer" id="layer-1"></section>
+    </div>
+  </div>
+  <script>
+    let lastOverlayVersion = -1;
+    let activeLayerIndex = 0;
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll("\"", "&quot;");
+    }
+
+    function normalizeAssetPath(value) {
+      if (!value || typeof value !== "string") return "";
+      if (value.startsWith("data:") || value.startsWith("http://") || value.startsWith("https://") || value.startsWith("file://")) {
+        return value;
+      }
+      if (value.startsWith("/Users/")) {
+        return `file://${value}`;
+      }
+      return value;
+    }
+
+    function assetBox(src, label, className = "visual-box") {
+      const normalized = normalizeAssetPath(src);
+      const image = normalized
+        ? `<img src="${escapeHtml(normalized)}" alt="${escapeHtml(label)}" onload="this.classList.add('ready')" onerror="this.remove()">`
+        : "";
+      const fill = `<div class="asset-fill">${escapeHtml(label)}</div>`;
+      return `<div class="${className}">${image}${fill}</div>`;
+    }
+
+    function topicBody(payload) {
+      const assets = payload.assets || {};
+      const imageLabel = payload.card?.template_name === "player_card" ? "Player image" : "Visual";
+      return `
+        <div class="hero">
+          ${assetBox(assets.image || payload.player_image, imageLabel)}
+          <div class="copy">
+            <div class="mini-row">
+              ${assetBox(assets.badge || assets.logo || payload.team_badge || payload.logo, "Badge", "mini-box")}
+              ${assetBox(assets.flag || payload.flag, "Flag", "mini-box")}
+            </div>
+            <div class="angle">${escapeHtml(payload.fields?.angle || payload.display_text || payload.headline || "")}</div>
+            <div class="sentence">${escapeHtml(payload.fields?.sentence || payload.subheadline || "")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function statsBody(payload) {
+      const assets = payload.assets || {};
+      const slots = payload.slots || payload.fields?.slots || [];
+      return `
+        <div>
+          <div class="stats-header">
+            ${assetBox(assets.logo || assets.badge || payload.team_badge, "Badge", "mini-box")}
+            ${assetBox(assets.flag || payload.flag, "Flag", "mini-box")}
+            <div class="sentence">${escapeHtml(payload.fields?.subject_line || payload.subject || "")}</div>
+          </div>
+          <div class="stats-grid">
+            ${slots.map((slot) => `
+              <div class="stat-box">
+                <div class="label">${escapeHtml(slot.label || "Metric")}</div>
+                <div class="stat-value">${escapeHtml(slot.value || "")}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function quoteBody(payload) {
+      const assets = payload.assets || {};
+      return `
+        <div class="quote-layout">
+          ${assetBox(assets.image || payload.player_image, "Portrait", "visual-box")}
+          <div class="panel">
+            <div class="quote-text">${escapeHtml(payload.fields?.quote_text || "")}</div>
+            <div class="quote-attribution">${escapeHtml(payload.fields?.attribution || payload.subject || "")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function articleBody(payload) {
+      const assets = payload.assets || {};
+      return `
+        <div class="article-layout">
+          ${assetBox(assets.thumbnail || payload.article_thumbnail, "Thumbnail", "visual-box")}
+          <div class="panel">
+            <div class="source-meta">${escapeHtml(payload.fields?.source || "Source lane")}</div>
+            <div class="angle">${escapeHtml(payload.fields?.headline || payload.headline || payload.subject || "")}</div>
+            <div class="source-text">${escapeHtml(payload.fields?.summary || payload.display_text || "")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function comparisonBody(payload) {
+      const comparisonAssets = payload.assets?.comparison_assets || [];
+      const columns = payload.fields?.columns || [];
+      return `
+        <div class="compare-grid">
+          ${columns.map((column, index) => `
+            <div class="compare-col">
+              <div class="compare-logos">
+                ${assetBox(comparisonAssets[index]?.logo || comparisonAssets[index]?.badge || comparisonAssets[index]?.team_badge, "Badge", "mini-box")}
+                ${assetBox(comparisonAssets[index]?.image || comparisonAssets[index]?.flag || comparisonAssets[index]?.player_image, "Visual", "mini-box")}
+              </div>
+              <div class="compare-title">${escapeHtml(column.title || "")}</div>
+              <ul class="compare-points">${(column.points || []).map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function timelineBody(payload) {
+      const columns = payload.fields?.columns || [];
+      return `
+        <div class="timeline-grid">
+          ${columns.map((column) => `
+            <div class="panel">
+              <div class="compare-title">${escapeHtml(column.title || "Timeline")}</div>
+              ${(column.points || []).map((point) => `
+                <div class="timeline-item">
+                  <strong>${escapeHtml(point)}</strong>
+                  <span>${escapeHtml(payload.subject || payload.headline || "")}</span>
+                </div>
+              `).join("")}
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function lineupBody(payload) {
+      const columns = payload.fields?.columns || [];
+      const keySubs = payload.fields?.key_subs || [];
+      return `
+        <div>
+          <div class="compare-grid">
+            ${columns.map((column) => `
+              <div class="compare-col">
+                <div class="compare-title">${escapeHtml(column.title || "Lineup")}</div>
+                <ul class="compare-points">${(column.points || []).map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>
+              </div>
+            `).join("")}
+          </div>
+          ${keySubs.length ? `<div class="panel" style="margin-top:10px"><div class="compare-title">Key Subs</div><ul class="compare-points">${keySubs.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>` : ""}
+        </div>
+      `;
+    }
+
+    function bodyForPayload(payload) {
+      const category = payload.visual_category || payload.visual_plan?.visual_category || "topic_card";
+      const templateName = payload.card?.template_name || payload.visual_plan?.template_name || "";
+      if (templateName === "scoreboard_card" || category === "stat" || category === "standings") {
+        return statsBody(payload);
+      }
+      if (category === "quote") {
+        return quoteBody(payload);
+      }
+      if (category === "article") {
+        return articleBody(payload);
+      }
+      if (category === "comparison") {
+        return comparisonBody(payload);
+      }
+      if (category === "timeline") {
+        return timelineBody(payload);
+      }
+      if (category === "lineup") {
+        return lineupBody(payload);
+      }
+      return topicBody(payload);
+    }
+
+    function renderCard(payload) {
+      const sourceLabel = payload.data_source?.label || payload.card?.source_label || "UNKNOWN";
+      const sourceTime = payload.data_timestamp || payload.card?.source_timestamp || "";
+      const sourceClass = sourceLabel === "UNKNOWN" ? "source-tag unknown" : "source-tag";
+      return `
+        <article class="card-shell">
+          <div class="eyebrow">
+            <span class="badge-dot">${escapeHtml(payload.card?.emoji || "⚽")}</span>
+            <span>${escapeHtml(payload.card?.label || "Crimson Live Producer")}</span>
+          </div>
+          <h1 class="headline">${escapeHtml(payload.headline || "Crimson Live Producer")}</h1>
+          <div class="subheadline">${escapeHtml(payload.subheadline || "")}</div>
+          <div class="meta-strip">
+            <div class="chip">${escapeHtml((payload.visual_category || payload.visual_plan?.visual_category || "topic_card").replaceAll("_", " "))}</div>
+            <div class="${sourceClass}">${escapeHtml(sourceLabel)}</div>
+            ${sourceTime ? `<div class="source-time">${escapeHtml(sourceTime)}</div>` : ""}
+          </div>
+          <div class="body">${bodyForPayload(payload)}</div>
+        </article>
+      `;
+    }
+
+    function waitingPayload() {
+      return {
+        headline: "Crimson Live Producer",
+        subheadline: "Stand by for the next talking point.",
+        visual_category: "topic_card",
+        card: { emoji: "⚽", label: "Live Ready", template_name: "topic_card", accent: "#f97316", background: "linear-gradient(145deg, rgba(8,15,31,0.96) 0%, rgba(20,28,45,0.92) 100%)" },
+        assets: {},
+        fields: {
+          angle: "Broadcast graphics armed and ready.",
+          sentence: "The next host line will fade straight into view."
+        }
+      };
+    }
+
+    function applyTheme(payload) {
+      document.documentElement.style.setProperty("--accent", payload.card?.accent || "#f97316");
+      document.documentElement.style.setProperty("--bg", payload.card?.background || "linear-gradient(145deg, rgba(8,15,31,0.96) 0%, rgba(20,28,45,0.92) 100%)");
+      document.getElementById("frame").className = `frame layout-${payload.layout_mode || payload.card?.layout_mode || "top_left_card"}`;
+    }
+
+    function swapPayload(payload) {
+      applyTheme(payload);
+      const nextIndex = activeLayerIndex === 0 ? 1 : 0;
+      const activeLayer = document.getElementById(`layer-${activeLayerIndex}`);
+      const nextLayer = document.getElementById(`layer-${nextIndex}`);
+      nextLayer.innerHTML = renderCard(payload);
+      requestAnimationFrame(() => {
+        nextLayer.classList.add("active");
+        activeLayer.classList.remove("active");
+      });
+      activeLayerIndex = nextIndex;
+    }
+
+    async function refreshOverlay() {
+      const response = await fetch("/api/overlay/current");
+      const payload = await response.json();
+      const version = payload.overlay_version || 0;
+      if (version === lastOverlayVersion) {
+        return;
+      }
+      lastOverlayVersion = version;
+      if (!payload.card || !payload.card.id) {
+        swapPayload(waitingPayload());
+        return;
+      }
+      swapPayload(payload);
+    }
+
+    swapPayload(waitingPayload());
+    refreshOverlay().catch(() => {});
+    setInterval(() => refreshOverlay().catch(() => {}), 90);
+  </script>
+</body>
+</html>

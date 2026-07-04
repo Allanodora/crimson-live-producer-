@@ -1,0 +1,125 @@
+{
+  "players": {
+    "player:cristiano-ronaldo": {
+      "name": "Cristiano Ronaldo",
+      "age": 41,
+      "club": "Al Nassr",
+      "country": "Portugal",
+      "position": "Forward",
+      "goals": 35,
+      "assists": 4,
+      "appearances": 41,
+      "source": "local football snapshot",
+      "updated_at": "2026-07-03"
+    },
+    "player:lionel-messi": {
+      "name": "Lionel Messi",
+      "age": 39,
+      "club": "Inter Miami",
+      "country": "Argentina",
+      "position": "Forward",
+      "goals": 24,
+      "assists": 13,
+      "appearances": 29,
+      "source": "local football snapshot",
+      "updated_at": "2026-07-03"
+    },
+    "player:bruno-fernandes": {
+      "name": "Bruno Fernandes",
+      "age": 31,
+      "club": "Manchester United",
+      "country": "Portugal",
+      "position": "Midfielder",
+      "goals": 15,
+      "assists": 12,
+      "appearances": 47,
+      "source": "local football snapshot",
+      "updated_at": "2026-07-03"
+    }
+  },
+  "teams": {
+    "country:portugal": {
+      "name": "Portugal",
+      "league": "UEFA Nations League",
+      "recent_form": "W-W-D-W-L",
+      "next_fixture": "Portugal vs Spain",
+      "last_result": "Portugal 2-1 Germany",
+      "standings_position": "Final",
+      "source": "local football snapshot",
+      "updated_at": "2026-07-03"
+    },
+    "country:croatia": {
+      "name": "Croatia",
+      "league": "UEFA World Cup qualifying",
+      "recent_form": "W-D-W-L-W",
+      "next_fixture": "Croatia vs Czech Republic",
+      "last_result": "Croatia 1-0 Scotland",
+      "standings_position": "2nd in group",
+      "source": "local football snapshot",
+      "updated_at": "2026-07-03"
+    },
+    "country:brazil": {
+      "name": "Brazil",
+      "league": "CONMEBOL World Cup qualifying",
+      "recent_form": "W-D-L-W-W",
+      "next_fixture": "Brazil vs Uruguay",
+      "last_result": "Brazil 3-1 Peru",
+      "standings_position": "1st in table",
+      "source": "local football snapshot",
+      "updated_at": "2026-07-03"
+    },
+    "country:france": {
+      "name": "France",
+      "league": "UEFA World Cup qualifying",
+      "recent_form": "W-W-W-D-L",
+      "next_fixture": "France vs Belgium",
+      "last_result": "France 2-0 Denmark",
+      "standings_position": "1st in group",
+      "source": "local football snapshot",
+      "updated_at": "2026-07-03"
+    },
+    "country:england": {
+      "name": "England",
+      "league": "UEFA World Cup qualifying",
+      "recent_form": "W-W-D-W-W",
+      "next_fixture": "England vs Netherlands",
+      "last_result": "England 2-1 Switzerland",
+      "standings_position": "1st in group",
+      "source": "local football snapshot",
+      "updated_at": "2026-07-03"
+    }
+  },
+  "quotes": {
+    "player:cristiano-ronaldo": {
+      "speaker": "Cristiano Ronaldo",
+      "quote": "We have to keep improving because Portugal can achieve something special.",
+      "source": "local football snapshot",
+      "date": "2026-06-09"
+    },
+    "player:lionel-messi": {
+      "speaker": "Lionel Messi",
+      "quote": "The most important thing is enjoying the football and competing together.",
+      "source": "local football snapshot",
+      "date": "2026-06-11"
+    },
+    "country:portugal": {
+      "speaker": "Portugal camp",
+      "quote": "The squad believes the next match is another chance to control the tempo.",
+      "source": "local football snapshot",
+      "date": "2026-06-10"
+    }
+  },
+  "matches": {
+    "portugal|croatia": {
+      "score": "Portugal 2-1 Croatia",
+      "minute": "78'",
+      "possession": "56-44",
+      "shots": "14-9",
+      "xg": "1.8-1.1",
+      "cards": "2-3",
+      "corners": "6-4",
+      "source": "local football snapshot",
+      "updated_at": "2026-07-03"
+    }
+  }
+}

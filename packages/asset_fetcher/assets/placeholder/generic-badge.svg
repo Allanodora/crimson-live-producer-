@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="280" viewBox="0 0 240 280">
+  <path d="M120 12L212 54V146C212 208 171 245 120 268C69 245 28 208 28 146V54L120 12Z" fill="#7c3aed"/>
+  <path d="M120 42L182 71V141C182 184 154 215 120 232C86 215 58 184 58 141V71L120 42Z" fill="#0f172a"/>
+  <text x="120" y="146" text-anchor="middle" fill="#f8fafc" font-size="34" font-family="Georgia, serif">TV</text>
+</svg>

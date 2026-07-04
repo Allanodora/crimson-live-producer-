@@ -1,0 +1,12 @@
+{
+  "player:cristiano-ronaldo": ["cr7", "ronaldo", "cristiano"],
+  "player:bruno-fernandes": ["bruno", "fernandes"],
+  "manager:roberto-martinez": ["martinez", "roberto martinez"],
+  "club:manchester-united": ["man united", "manchester utd", "united"],
+  "club:psg": ["psg", "paris", "paris saint-germain"],
+  "country:portugal": ["portugal", "portuguese"],
+  "country:croatia": ["croatia", "croatian"],
+  "country:brazil": ["brazil", "brazilian"],
+  "competition:euro-2024": ["euro", "euros", "uefa euro"],
+  "competition:world-cup": ["world cup", "fifa world cup"]
+}

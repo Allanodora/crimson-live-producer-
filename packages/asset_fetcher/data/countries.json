@@ -1,0 +1,23 @@
+[
+  {
+    "entity_id": "country:portugal",
+    "name": "Portugal",
+    "entity_type": "country",
+    "aliases": ["Portuguese", "Selecao"],
+    "metadata": {"caption": "Portugal national team context and flag package."}
+  },
+  {
+    "entity_id": "country:croatia",
+    "name": "Croatia",
+    "entity_type": "country",
+    "aliases": ["Croatian"],
+    "metadata": {"caption": "Croatia national team context and recent tournament pedigree."}
+  },
+  {
+    "entity_id": "country:brazil",
+    "name": "Brazil",
+    "entity_type": "country",
+    "aliases": ["Brazilian", "Selecao Brasileira"],
+    "metadata": {"caption": "Brazil national team conversation starter."}
+  }
+]

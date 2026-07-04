@@ -1,0 +1,2 @@
+# SnapCaption addons namespace.
+

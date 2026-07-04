@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <circle cx="256" cy="256" r="230" fill="#166534"/>
+  <polygon points="256,76 436,256 256,436 76,256" fill="#facc15"/>
+  <circle cx="256" cy="256" r="92" fill="#1d4ed8"/>
+  <text x="256" y="282" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="80">BR</text>
+</svg>

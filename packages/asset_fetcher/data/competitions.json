@@ -1,0 +1,17 @@
+[
+  {
+    "entity_id": "competition:euro-2024",
+    "name": "UEFA Euro",
+    "entity_type": "competition",
+    "country": "Europe",
+    "aliases": ["Euros", "Euro", "European Championship"],
+    "metadata": {"caption": "European international tournament context."}
+  },
+  {
+    "entity_id": "competition:world-cup",
+    "name": "FIFA World Cup",
+    "entity_type": "competition",
+    "aliases": ["World Cup"],
+    "metadata": {"caption": "Global football tournament reference."}
+  }
+]
